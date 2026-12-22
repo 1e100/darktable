@@ -306,6 +306,16 @@ If you cloned without `--recurse-submodules`, fetch the submodules with `git sub
 
 #### Bazel on x86-64 Linux
 
+Install the build dependencies on Ubuntu 26.04:
+
+```bash
+sudo apt install --no-install-recommends build-essential pkg-config python3 perl \
+  gettext xsltproc libgtk-3-dev libexiv2-dev libjson-glib-dev liblcms2-dev \
+  liblensfun-dev libarchive-dev libcurl4-gnutls-dev libjpeg-dev libpng-dev \
+  librsvg2-dev libtiff-dev libxml2-dev libpotrace-dev libpugixml-dev \
+  libsqlite3-dev zlib1g-dev
+```
+
 With Bazelisk installed, build and run from the repository root:
 
 ```bash

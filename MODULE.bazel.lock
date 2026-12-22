@@ -199,7 +199,7 @@
   "moduleExtensions": {
     "//bazel:system.bzl%system": {
       "general": {
-        "bzlTransitiveDigest": "bLBacpwHPM/6mO/G5sJ5Ju3tDFNWzl+fVBXSAsiWbNQ=",
+        "bzlTransitiveDigest": "Lg/CRZ2JoZhd8sXZWTaDJRg22gjCAZnt7B1v2x5bMTM=",
         "usagesDigest": "+CyAVbkK9bPjg0h6L1Ndpmv9svwgQDgX3TzaFre1rwM=",
         "recordedInputs": [],
         "generatedRepoSpecs": {

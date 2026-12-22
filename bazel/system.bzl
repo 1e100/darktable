@@ -36,10 +36,22 @@ _OPTIONAL = {
     "webp": "libwebp",
 }
 
+_BUILD_TOOLS = {
+    "msgfmt": "gettext",
+    "perl": "perl",
+    "pkg-config": "pkg-config",
+    "python3": "python3",
+    "xsltproc": "xsltproc",
+}
+
 def _pkg_config(ctx, args, packages):
     return ctx.execute(["pkg-config"] + args + packages)
 
 def _system_impl(ctx):
+    missing_tools = ["%s (%s)" % (tool, package) for tool, package in _BUILD_TOOLS.items() if ctx.which(tool) == None]
+    if missing_tools:
+        fail("missing build tools: %s. See the Bazel build dependencies in README.md." % ", ".join(missing_tools))
+
     for package in _REQUIRED:
         check = _pkg_config(ctx, ["--print-errors", "--exists"], [package])
         if check.return_code:
