@@ -1,0 +1,20 @@
+{
+  "core-includes-ui": 155,
+  "core-includes-gtk": 19,
+  "core-uses-darktable.gui": 193,
+  "darktable.develop": 1505,
+  "process-events": 17,
+  "blocking-dialogs": 159,
+  "tree-views": 34,
+  "event-boxes": 81,
+  "gtk-drag": 66,
+  "gtk-container": 346,
+  "gtk-box-pack": 528,
+  "show-all": 328,
+  "widget-destroy": 135,
+  "style-context": 182,
+  "gtk-version-checks": 146,
+  "lua-guards": 110,
+  "hardcoded-ctrl": 258,
+  "files-over-1500-lines": 117
+}

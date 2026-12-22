@@ -1,0 +1,48 @@
+/* sizes and spacing only. colors come from the system theme, except the area
+   around photos. ux.md explains them */
+
+/* the area around a photo: neutral, the same in light and dark */
+.surround { background-color: #777777; color: #f2f2f2; }
+
+/* compact controls, for sidebars and toolbars only */
+.compact button, .compact entry, .compact spinbutton { min-height: 24px; padding: 0 6px; }
+.compact button.image-button { min-width: 24px; padding: 0; }
+.compact entry image { margin: 0 4px 0 0; }
+.compact scale { padding: 0; min-height: 24px; }
+.compact scale trough { min-height: 3px; }
+.compact scale slider { min-width: 12px; min-height: 12px; margin: -5px; }
+.compact checkbutton { min-height: 24px; padding: 0; }
+
+/* no accent color in large areas: it would tint how a photo is seen */
+.compact scale highlight { background-color: alpha(currentColor, 0.55); border-color: transparent; }
+.compact row { min-height: 28px; padding: 0; }
+.compact row:selected { background-color: alpha(currentColor, 0.14); color: inherit; }
+
+/* sidebars */
+.section-title { font-weight: bold; }
+.row { padding: 0 8px; }
+.module { border-bottom: 1px solid alpha(currentColor, 0.1); }
+.module-header { min-height: 32px; padding: 0 8px; }
+.module-body { padding: 0 8px 8px 8px; }
+.numeric { font-feature-settings: "tnum"; }
+
+/* a value that can be edited looks like text until it is used */
+entry.value { background: none; box-shadow: none; outline: none; border-color: transparent; padding: 0 2px; }
+entry.value:hover, entry.value:focus-within { background-color: alpha(currentColor, 0.08); }
+
+/* bars above and below the content */
+.bar { min-height: 36px; padding: 0 8px; border-bottom: 1px solid alpha(currentColor, 0.1); }
+.bar.bottom { border-bottom: none; border-top: 1px solid alpha(currentColor, 0.1); }
+
+/* thumbnails */
+gridview.surround { padding: 4px; }
+gridview.surround > child { padding: 6px; margin: 2px; border-radius: 4px; }
+/* GTK's theme gives every box in a grid cell a 12px margin */
+gridview.surround > child box { margin: 0; border-spacing: 0; }
+gridview.surround > child:selected { background-color: alpha(white, 0.22); outline: 2px solid white; outline-offset: -2px; color: inherit; }
+.color-label { min-width: 8px; min-height: 8px; border-radius: 4px; }
+.color-label.red { background-color: #e01b24; }
+.color-label.yellow { background-color: #f5c211; }
+.color-label.green { background-color: #33d17a; }
+.color-label.blue { background-color: #3584e4; }
+.color-label.purple { background-color: #9141ac; }
