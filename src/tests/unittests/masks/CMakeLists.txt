@@ -98,7 +98,7 @@ target_compile_definitions(test_flexi_styling PRIVATE
 # auto-apply and history read. Starts darktable without GUI on a scratch
 # configdir, with a few integration test images imported.
 set(_flexi_tests_catalog "")
-set(DT_TEST_IMAGES "${CMAKE_SOURCE_DIR}/src/tests/integration/images")
+set(DT_TEST_IMAGES "${CMAKE_SOURCE_DIR}/third_party/integration/images")
 if(EXISTS "${DT_TEST_IMAGES}/mire1.cr2")
   add_cmocka_test(test_flexi_presets
                   SOURCES test_flexi_presets.c
@@ -141,7 +141,7 @@ endforeach()
 
 # What a module reset does to its mask, locked or not, on real modules of a
 # headless darktable (the catalog fixture: needs the integration test images)
-set(DT_TEST_IMAGES "${CMAKE_SOURCE_DIR}/src/tests/integration/images")
+set(DT_TEST_IMAGES "${CMAKE_SOURCE_DIR}/third_party/integration/images")
 if(EXISTS "${DT_TEST_IMAGES}/mire1.cr2")
   add_cmocka_test(test_flexi_reset
                   SOURCES test_flexi_reset.c ../catalog/catalog_fixture.c

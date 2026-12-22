@@ -100,7 +100,7 @@ echo "DNG Illuminant : $ILLUMINANT (should be 21)"
 echo ""
 
 echo ""
-echo "$ nano -w src/external/rawspeed/data/cameras.xml (mind the tabs)"
+echo "$ nano -w third_party/rawspeed/data/cameras.xml (mind the tabs)"
 echo ""
 echo -e "\t<Camera make=\"$MAKE\" model=\"$MODEL\"$MODE>"
 echo -e "\t\t<ID make=\"$ID_MAKE\" model=\"$ID_MODEL\">$UNIQUE_CAMERA_MODEL</ID>"

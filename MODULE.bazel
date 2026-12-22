@@ -1,0 +1,7 @@
+module(name = "darktable")
+
+bazel_dep(name = "platforms", version = "1.0.0")
+bazel_dep(name = "rules_cc", version = "0.2.31")
+
+system = use_extension("//bazel:system.bzl", "system")
+use_repo(system, "darktable_system")

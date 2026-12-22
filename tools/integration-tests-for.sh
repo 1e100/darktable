@@ -32,7 +32,7 @@ quiet=
 [ $# -gt 0 ] || { sed -n 's/^# \{0,1\}//; /^usage:/,/^$/p' "$0"; exit 2; }
 
 cd "$(git rev-parse --show-toplevel)"
-suite=src/tests/integration
+suite=third_party/integration
 ls "$suite"/[0-9]*/*.xmp > /dev/null 2>&1 \
   || { echo "$suite has no tests: git submodule update --init $suite" >&2; exit 1; }
 

@@ -1,0 +1,3 @@
+build --cxxopt=-std=c++20
+build --conlyopt=-std=c99 --conlyopt=-D_DEFAULT_SOURCE
+build --compilation_mode=opt

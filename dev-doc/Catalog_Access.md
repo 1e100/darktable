@@ -159,7 +159,7 @@ int main(int argc, char *argv[])
   `src/tests/unittests/catalog/CMakeLists.txt`;
 - check results against the database itself (a direct `SELECT COUNT(*)`
   in the test), not only through the function under test;
-- the tests need the images of the `src/tests/integration` submodule and
+- the tests need the images of the `third_party/integration` submodule and
   are configured out without them; they run with `ctest` after a build
   with `-DBUILD_TESTING=ON`.
 

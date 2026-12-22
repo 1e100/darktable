@@ -212,8 +212,8 @@ jobs:
           cd src
           sparse_update='!f() { git sparse-checkout set --no-cone /images/ && git checkout -f -q "$1"; }; f'
           git -c "submodule.src/tests/integration.update=${sparse_update}" \
-              submodule update --init --depth 1 --filter=blob:none src/tests/integration
-          du -sh src/tests/integration/images
+              submodule update --init --depth 1 --filter=blob:none third_party/integration
+          du -sh third_party/integration/images
           cd -
       # test_spektra_pack needs a spektrafilm data pack, which darktable does
       # not ship; SPEKTRA_PACK_DIR points the suite at the published ones.
@@ -425,8 +425,8 @@ jobs:
           cd src
           sparse_update='!f() { git sparse-checkout set --no-cone /images/ && git checkout -f -q "$1"; }; f'
           git -c "submodule.src/tests/integration.update=${sparse_update}" \
-              submodule update --init --depth 1 --filter=blob:none src/tests/integration
-          du -sh src/tests/integration/images
+              submodule update --init --depth 1 --filter=blob:none third_party/integration
+          du -sh third_party/integration/images
           cd -
       # test_spektra_pack needs a spektrafilm data pack, which darktable does
       # not ship; SPEKTRA_PACK_DIR points the suite at the published ones.

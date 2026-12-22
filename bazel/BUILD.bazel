@@ -1,0 +1,4 @@
+exports_files([
+    "configure.py",
+    "stage.py",
+])

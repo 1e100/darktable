@@ -24,7 +24,7 @@
 
 require 'nokogiri'
 
-CAMERAS=File.expand_path("../src/external/rawspeed/data/cameras.xml", File.dirname(__FILE__))
+CAMERAS=File.expand_path("../third_party/rawspeed/data/cameras.xml", File.dirname(__FILE__))
 
 File.open(CAMERAS) do |f|
   xml_doc  = Nokogiri::XML(f)

@@ -1,22 +1,22 @@
 [submodule "src/external/rawspeed"]
-	path = src/external/rawspeed
+	path = third_party/rawspeed
 	url = https://github.com/darktable-org/rawspeed.git
 	branch = develop
 [submodule "src/external/OpenCL"]
-	path = src/external/OpenCL
+	path = third_party/OpenCL
 	url = https://github.com/KhronosGroup/OpenCL-Headers.git
 [submodule "src/external/libxcf"]
-	path = src/external/libxcf
+	path = third_party/libxcf
 	url = https://github.com/houz/libxcf.git
 [submodule "src/external/whereami"]
-	path = src/external/whereami
+	path = third_party/whereami
 	url = https://github.com/gpakosz/whereami
 [submodule "src/tests/integration"]
-	path = src/tests/integration
+	path = third_party/integration
 	url = https://github.com/darktable-org/darktable-tests.git
 [submodule "src/external/LibRaw"]
-	path = src/external/LibRaw
+	path = third_party/LibRaw
 	url = https://github.com/LibRaw/LibRaw.git
 [submodule "src/external/lua-scripts"]
-	path = src/external/lua-scripts
+	path = third_party/lua-scripts
 	url = https://github.com/darktable-org/lua-scripts.git

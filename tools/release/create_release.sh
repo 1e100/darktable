@@ -55,7 +55,7 @@ if [[ -n $CLANG_VERSION ]]; then
     CV=$CLANG_VERSION
     sed -i "s/\(.*\"Clang\".*\)COMPILER_VERSION VERSION_LESS [0-9][0-9]/\1COMPILER_VERSION VERSION_LESS $CV/" \
         cmake/compiler-versions.cmake \
-        src/external/rawspeed/cmake/compiler-versions.cmake
+        third_party/rawspeed/cmake/compiler-versions.cmake
 fi
 
 echo "* * creating root archive"
@@ -95,8 +95,8 @@ echo "* creating version header"
     "darktable-$dt_decoration/src/version_gen.c" "$dt_decoration"
 
 # drop integration tests
-echo "* removing src/tests/integration"
-rm -rf darktable-"$dt_decoration"/src/tests/integration
+echo "* removing third_party/integration"
+rm -rf darktable-"$dt_decoration"/third_party/integration
 
 # drop all git-related stuff
 find darktable-"$dt_decoration"/ -iname '.git*' -exec rm -fr {} \;

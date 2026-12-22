@@ -304,6 +304,35 @@ If you cloned without `--recurse-submodules`, fetch the submodules with `git sub
 
 ### Compile
 
+#### Bazel on x86-64 Linux
+
+With Bazelisk installed, build and run from the repository root:
+
+```bash
+bazelisk build //:distribution
+bazelisk run //:darktable
+bazelisk run //:darktable-cli -- --help
+```
+
+The distribution is staged in `bazel-bin/darktable-install`. Its `bin`,
+`lib`, and `share` directories can be moved together to another installation
+prefix. Bazelisk reads the Bazel version from `.bazelversion`.
+
+Use GCC with OpenMP, Python 3, Perl, gettext, XSLTproc, pkg-config, and the
+system development packages for GTK 3, Exiv2, GLib, JSON-GLib, LCMS2, Lensfun,
+libarchive, libcurl, libjpeg, libpng, librsvg, libtiff, libxml2, Potrace,
+pugixml, SQLite, and zlib. Bazel discovers optional codecs, Lua 5.4, Wayland,
+and desktop integration libraries through pkg-config. After changing system
+dependencies, run `bazelisk fetch --force --configure` before rebuilding.
+
+Bazel compiles the core and GUI support into separate static archives. Both
+the GUI and CLI use those archives because the processing modules share
+callbacks with the GUI. Darktable's runtime modules are installed under
+`lib/darktable`, and GTK and the other system libraries are linked dynamically.
+The Bazel build currently covers the Linux desktop, CLI, and their runtime
+resources. The packaging builds and additional optional features still use the
+build instructions below.
+
 #### Easy way
 
 WARNING: If you have previously built darktable, don't forget to first completely remove (`rm -R`) the `build`

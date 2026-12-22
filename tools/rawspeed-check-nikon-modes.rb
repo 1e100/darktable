@@ -88,7 +88,7 @@ IGNORE_HIGH_WHITELEVEL = [
 
 require 'nokogiri'
 
-CAMERAS=File.expand_path("../src/external/rawspeed/data/cameras.xml", File.dirname(__FILE__))
+CAMERAS=File.expand_path("../third_party/rawspeed/data/cameras.xml", File.dirname(__FILE__))
 
 cameras_hash = {}
 File.open(CAMERAS) do |f|

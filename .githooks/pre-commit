@@ -7,11 +7,11 @@
 _protected_path_error()
 {
     case "$1" in
-        src/external/rawspeed) echo "use --no-verify to change rawspeed" ;;
-        src/external/OpenCL) echo "use --no-verify to change OpenCL" ;;
-        src/external/libxcf) echo "use --no-verify to change libxcf" ;;
-        src/external/whereami) echo "use --no-verify to change whereami" ;;
-        src/tests/integration) echo "use --no-verify to change integration" ;;
+        third_party/rawspeed) echo "use --no-verify to change rawspeed" ;;
+        third_party/OpenCL) echo "use --no-verify to change OpenCL" ;;
+        third_party/libxcf) echo "use --no-verify to change libxcf" ;;
+        third_party/whereami) echo "use --no-verify to change whereami" ;;
+        third_party/integration) echo "use --no-verify to change integration" ;;
     esac
 }
 

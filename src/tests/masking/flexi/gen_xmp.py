@@ -769,7 +769,7 @@ def build_refinement_scenarios():
 # modules: a producer and a consumer.
 #
 # Pipeline shape, mirroring the real-world case in
-# src/tests/integration/0167-raster-mask (colorbalancergb publishes, bilat
+# third_party/integration/0167-raster-mask (colorbalancergb publishes, bilat
 # consumes):
 #
 #   exposure    at 0 EV, carrying the mask -- the *producer*. 0 EV so it is a

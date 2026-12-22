@@ -1,11 +1,11 @@
 if(USE_XCF)
-  add_subdirectory(libxcf)
+  add_subdirectory("${CMAKE_SOURCE_DIR}/third_party/libxcf" libxcf)
 endif()
 
-add_library(whereami STATIC "${CMAKE_CURRENT_SOURCE_DIR}/whereami/src/whereami.c")
-target_include_directories(whereami PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/whereami/src/")
+add_library(whereami STATIC "${CMAKE_SOURCE_DIR}/third_party/whereami/src/whereami.c")
+target_include_directories(whereami PUBLIC "${CMAKE_SOURCE_DIR}/third_party/whereami/src/")
 
-set(OPENCL_PATH "${CMAKE_CURRENT_SOURCE_DIR}/OpenCL")
+set(OPENCL_PATH "${CMAKE_SOURCE_DIR}/third_party/OpenCL")
 
 if(NOT(EXISTS "${OPENCL_PATH}" AND IS_DIRECTORY "${OPENCL_PATH}" AND EXISTS "${OPENCL_PATH}/CL/opencl.h"))
   message("OpenCL submodule not found. You probably want to run:\n$ git submodule init\nand then\n$ git submodule update\nOr let the OS headers to be used.")
@@ -34,7 +34,7 @@ set(BUILD_BENCHMARKING OFF CACHE BOOL "" FORCE)
 set(BUILD_FUZZERS OFF CACHE BOOL "" FORCE)
 set(WITH_OPENMP ${USE_OPENMP} CACHE BOOL "" FORCE)
 
-set(RAWSPEED_PATH "${CMAKE_CURRENT_SOURCE_DIR}/rawspeed")
+set(RAWSPEED_PATH "${CMAKE_SOURCE_DIR}/third_party/rawspeed")
 set(RAWSPEED_BINARY_PREFIX "darktable")
 
 if(NOT(EXISTS "${RAWSPEED_PATH}" AND IS_DIRECTORY "${RAWSPEED_PATH}" AND EXISTS "${RAWSPEED_PATH}/CMakeLists.txt"))
@@ -57,10 +57,10 @@ set(CMAKE_CXX_INCLUDE_WHAT_YOU_USE_SAVE "${CMAKE_CXX_INCLUDE_WHAT_YOU_USE}")
 unset(CMAKE_CXX_CLANG_TIDY)
 unset(CMAKE_CXX_INCLUDE_WHAT_YOU_USE)
 
-add_subdirectory(rawspeed ${DARKTABLE_LIBDIR}/rawspeed)
+add_subdirectory("${RAWSPEED_PATH}" ${DARKTABLE_LIBDIR}/rawspeed)
 # Copying rawspeed resources to where dt expects them
 add_custom_target("deploy" ALL)
-SET(RAWSPEED_DATADIR "${CMAKE_CURRENT_SOURCE_DIR}/rawspeed/data")
+SET(RAWSPEED_DATADIR "${CMAKE_SOURCE_DIR}/third_party/rawspeed/data")
 add_custom_command(TARGET "deploy" PRE_BUILD
   COMMAND ${CMAKE_COMMAND} -E make_directory ${DARKTABLE_DATADIR}/rawspeed/
   COMMAND ${CMAKE_COMMAND} -E copy ${RAWSPEED_DATADIR}/cameras.xml ${RAWSPEED_DATADIR}/showcameras.xsl ${DARKTABLE_DATADIR}/rawspeed/
@@ -84,8 +84,8 @@ if(USE_LUA)
 #
 # lua system scripts
 #
-FILE(COPY lua-scripts DESTINATION "${DARKTABLE_DATADIR}")
-install(DIRECTORY "lua-scripts" DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/darktable COMPONENT DTApplication
+FILE(COPY "${CMAKE_SOURCE_DIR}/third_party/lua-scripts" DESTINATION "${DARKTABLE_DATADIR}")
+install(DIRECTORY "${CMAKE_SOURCE_DIR}/third_party/lua-scripts" DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/darktable COMPONENT DTApplication
   PATTERN "lua-scripts/.git/*" EXCLUDE
   PATTERN "lua-scripts/.git" EXCLUDE
   PATTERN "lua-scripts/.gitignore" EXCLUDE

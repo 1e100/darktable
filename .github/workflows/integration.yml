@@ -1,6 +1,6 @@
 name: Integration (selected tests)
 
-# Runs the pixel integration tests (src/tests/integration) that a change can
+# Runs the pixel integration tests (third_party/integration) that a change can
 # affect: .ci/integration-select.py maps the changed files to the tests
 # whose history uses the changed module, to the whole suite for code shared
 # by every module, and to nothing for code without effect on the pixels.
@@ -46,7 +46,7 @@ jobs:
         # the tests' XMP files and ci.toml annotations, at the commit the
         # checkout pins, without the images and references (~2 GB)
         run: |
-          sha=$(git ls-tree HEAD src/tests/integration | awk '{ print $3 }')
+          sha=$(git ls-tree HEAD third_party/integration | awk '{ print $3 }')
           git init --quiet suite
           git -C suite remote add origin "$(git config -f .gitmodules submodule.src/tests/integration.url)"
           git -C suite sparse-checkout set --no-cone '/[0-9]*/*.xmp' '/[0-9]*/ci.toml'
@@ -187,7 +187,7 @@ jobs:
           cmake -E make_directory "${INSTALL_PREFIX}"
           ./src/.ci/ci-script.sh
       - name: Run the selected tests
-        working-directory: src/src/tests/integration
+        working-directory: src/third_party/integration
         env:
           DARKTABLE_CLI: ${{ github.workspace }}/install/bin/darktable-cli
         run: |

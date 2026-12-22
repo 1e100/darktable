@@ -63,7 +63,7 @@ PRESET_SORT_MAPPING = {}
 for index,name in enumerate(PRESET_ORDER):
     PRESET_SORT_MAPPING[name] = index + 1
 
-cams_from_source = os.path.dirname(os.path.abspath(__file__)) + "/../src/external/rawspeed/data/cameras.xml"
+cams_from_source = os.path.dirname(os.path.abspath(__file__)) + "/../third_party/rawspeed/data/cameras.xml"
 cams_from_dist = os.path.dirname(os.path.abspath(__file__)) + "/../rawspeed/cameras.xml"
 
 CAMERAS = os.path.abspath(cams_from_source) if os.path.exists(os.path.abspath(cams_from_source)) else os.path.abspath(cams_from_dist)

@@ -24,8 +24,8 @@
 
 require 'nokogiri'
 
-CAMERAS_GOOD=File.expand_path("../src/external/rawspeed/data/cameras-good.xml", File.dirname(__FILE__))
-CAMERAS=File.expand_path("../src/external/rawspeed/data/cameras.xml", File.dirname(__FILE__))
+CAMERAS_GOOD=File.expand_path("../third_party/rawspeed/data/cameras-good.xml", File.dirname(__FILE__))
+CAMERAS=File.expand_path("../third_party/rawspeed/data/cameras.xml", File.dirname(__FILE__))
 
 def parse_rs(cameras, hash)
   File.open(cameras) do |f|

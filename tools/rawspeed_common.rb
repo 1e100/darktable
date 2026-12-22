@@ -3,7 +3,7 @@
 module RawSpeedCommon
   require 'nokogiri'
 
-  CAMERAS=File.expand_path("../src/external/rawspeed/data/cameras.xml", File.dirname(__FILE__))
+  CAMERAS=File.expand_path("../third_party/rawspeed/data/cameras.xml", File.dirname(__FILE__))
 
   MANUAL_MUNGERS = {
     ["EASTMAN KODAK COMPANY", "KODAK EASYSHARE Z1015 IS DIGITAL CAMERA"] => ["KODAK", "EASYSHARE Z1015 IS"],

@@ -1,4 +1,4 @@
-# NOTE: copy of src/external/rawspeed/cmake/compiler-versions.cmake
+# NOTE: copy of third_party/rawspeed/cmake/compiler-versions.cmake
 
 # We strive to keep the [darktable] software releases (but not necessarily
 # development versions!) buildable with the versions of the dependencies

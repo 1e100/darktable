@@ -34,3 +34,9 @@ AGENTS.local.md
 
 # cache directories generated for Python tools
 __pycache__/
+
+# Bazel output symlinks
+/bazel-bin
+/bazel-out
+/bazel-testlogs
+/bazel-darktable

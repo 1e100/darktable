@@ -119,11 +119,11 @@ def locate_image(image):
          if VERBOSE:
             print(f'  did not find {image} in {integ}')
       # fifth: script is not in source dir, but current dir is top of source tree
-      img = os.getcwd() + '/src/tests/integration/images/mire1.cr2'
+      img = os.getcwd() + '/third_party/integration/images/mire1.cr2'
       if os.path.exists(img):
          return img
       # sixth: we are in a sibling of the darktable source tree
-      candidate = os.getcwd() + '/../darktable/src/tests/integration/images/mire1.cr2'
+      candidate = os.getcwd() + '/../darktable/third_party/integration/images/mire1.cr2'
       if os.path.exists(candidate):
          return candidate
    # finally: give up

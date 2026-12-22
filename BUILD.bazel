@@ -1,0 +1,558 @@
+load("@darktable_system//:features.bzl", "FEATURES", "ISO_PREFIX")
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("//bazel:darktable.bzl", "configure", "distribution", "launcher", "module")
+load("//bazel:sources.bzl", "CORE_SOURCES", "IMAGE_EXTENSIONS", "IOPS", "PANEL_MODULES", "UX_SOURCES")
+
+SYSTEM = "@darktable_system//:deps"
+
+COPTS = [
+    "-fopenmp",
+    "-ffp-contract=off",
+]
+
+CODECS = [
+    (
+        "avif",
+        "HAVE_LIBAVIF=1",
+        "avif",
+        "avif.c",
+        ["avif"],
+    ),
+    (
+        "exr",
+        "HAVE_OPENEXR",
+        "exr",
+        "exr.cc",
+        ["exr"],
+    ),
+    (
+        "heif",
+        "HAVE_LIBHEIF=1",
+        "heif",
+        "heif.c",
+        [
+            "heic",
+            "heif",
+            "hif",
+            "hej2",
+            "avci",
+            "avif",
+        ],
+    ),
+    (
+        "jpeg2000",
+        "HAVE_OPENJPEG",
+        "j2k",
+        "j2k.c",
+        [
+            "jp2",
+            "j2k",
+        ],
+    ),
+    (
+        "jxl",
+        "HAVE_LIBJXL",
+        "jpegxl",
+        "jxl.c",
+        ["jxl"],
+    ),
+    (
+        "webp",
+        "HAVE_WEBP",
+        "webp",
+        "webp.c",
+        ["webp"],
+    ),
+]
+
+IMPORTERS = {
+    "avif": "avif.c",
+    "exr": "exr.cc",
+    "heif": "heif.c",
+    "jxl": "jpegxl.c",
+    "jpeg2000": "j2k.c",
+    "webp": "webp.c",
+}
+
+DEFINES = [
+    "DT_HAVE_SIGNAL_TRACE",
+    "GDK_VERSION_MIN_REQUIRED=GDK_VERSION_3_24",
+    "GLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_56",
+    "GLIB_VERSION_MAX_ALLOWED=GLIB_VERSION_MIN_REQUIRED",
+    "HAVE_BUILTIN_CPU_SUPPORTS",
+    "HAVE_CONFIG_H",
+    "HAVE_KWALLET",
+    "HAVE_LIBRAW=1",
+    "HAVE_OPENCL",
+    "USE_LUA",
+] + [
+    flag
+    for feature, flag in [
+        ("imath", "HAVE_IMATH"),
+        ("iso_codes", "HAVE_ISO_CODES"),
+        ("secret", "HAVE_LIBSECRET"),
+        ("icu", "HAVE_ICU"),
+        ("icu", "SQLITE_CORE"),
+        ("icu", "SQLITE_ENABLE_ICU"),
+        ("wayland", "HAVE_WAYLAND"),
+    ]
+    if FEATURES[feature]
+] + [flag for feature, flag, _, _, _ in CODECS if FEATURES[feature]]
+
+EXTENSIONS = sorted(depset(IMAGE_EXTENSIONS + ["cr3"] + [
+    ext
+    for feature, _, _, _, extensions in CODECS
+    if FEATURES[feature]
+    for ext in extensions
+]).to_list())
+
+configure(
+    name = "app_config",
+    out = "config.h",
+    template = "src/config.cmake.h",
+    values = {
+        "CMAKE_PROJECT_NAME": "darktable",
+        "CMAKE_SHARED_MODULE_PREFIX": "lib",
+        "CMAKE_SHARED_MODULE_SUFFIX": ".so",
+        "DARKTABLE_DATADIR": "1",
+        "DARKTABLE_LIBDIR": "1",
+        "DARKTABLE_LOCALEDIR": "1",
+        "DARKTABLE_SHAREDIR": "1",
+        "DT_SUPPORTED_EXTENSIONS_STRING": '\", \"'.join(EXTENSIONS),
+        "HAVE_CPUID_H": "1",
+        "HAVE___GET_CPUID": "1",
+        "HAVE_OMP_FIRSTPRIVATE_WITH_CONST": "1",
+        "HAVE_THREAD_RWLOCK_ARCH_T_READERS": "1",
+        "ISO_CODES_LOCATION": ISO_PREFIX + "/share/iso-codes/json",
+        "ISO_CODES_LOCALEDIR": ISO_PREFIX + "/share/locale",
+        "REL_BIN_TO_DATADIR": "../share/darktable",
+        "REL_BIN_TO_LIBDIR": "../lib/darktable",
+        "REL_BIN_TO_LOCALEDIR": "../share/locale",
+        "REL_BIN_TO_SHAREDIR": "../share",
+        "WANTED_STACK_SIZE": "2097152",
+        "WANTED_THREADS_STACK_SIZE": "2097152",
+    },
+)
+
+configure(
+    name = "preferences_xml",
+    out = "data/darktableconfig.xml",
+    template = "data/darktableconfig.xml.in",
+    values = {
+        "DEFCONFIG_APPLE": "false",
+        "DEFCONFIG_AUDIOPLAYER": "aplay",
+        "DEFCONFIG_NONAPPLE": "true",
+        "DEFCONFIG_OPENCL": "true",
+        "DARKTABLECONFIG_IOP_ENTRIES": "\n".join([
+            "<dtconfig><name>plugins/darkroom/%s/visible</name><type>bool</type><default>true</default><shortdescription/><longdescription/></dtconfig>" % name
+            for name, _, _, visible in IOPS
+            if visible
+        ]),
+    },
+)
+
+[genrule(
+    name = "generate_" + output.replace(".", "_"),
+    srcs = [
+        "data/darktableconfig.xml",
+        "data/darktableconfig.dtd",
+        "tools/" + stylesheet,
+    ],
+    outs = [output],
+    cmd = "xsltproc --nonet --stringparam HAVE_OPENCL ON $(location tools/%s) $(location data/darktableconfig.xml) > $@" % stylesheet,
+) for output, stylesheet in [
+    ("preferences_gen.h", "generate_prefs.xsl"),
+    ("conf_gen.h", "generate_darktablerc_conf.xsl"),
+    ("darktablerc", "generate_darktablerc.xsl"),
+]]
+
+genrule(
+    name = "generate_authors",
+    srcs = [
+        "AUTHORS",
+        "tools/authors_h.sh",
+    ],
+    outs = ["tools/darktable_authors.h"],
+    cmd = "bash $(location tools/authors_h.sh) $(location AUTHORS) $@",
+)
+
+genrule(
+    name = "generate_version",
+    srcs = [
+        "tools/create_version_c.sh",
+        "tools/get_last_commit_year.sh",
+    ],
+    outs = ["version_gen.c"],
+    cmd = "sh $(location tools/create_version_c.sh) $@ bazel",
+)
+
+configure(
+    name = "rawspeed_config",
+    out = "third_party/rawspeed/src/rawspeedconfig.h",
+    template = "third_party/rawspeed/src/config.h.in",
+    values = {
+        "HAVE_CXX_THREAD_LOCAL": "1",
+        "HAVE_GCC_THREAD_LOCAL": "1",
+        "HAVE_JPEG": "1",
+        "HAVE_JPEG_MEM_SRC": "1",
+        "HAVE_OPENMP": "1",
+        "HAVE_PUGIXML": "1",
+        "HAVE_ZLIB": "1",
+        "RAWSPEED_CACHELINESIZE": "64",
+        "RAWSPEED_LARGEPAGESIZE": "2097152",
+        "RAWSPEED_PAGESIZE": "4096",
+        "WITH_SSE2": "1",
+    },
+)
+
+cc_library(
+    name = "rawspeed",
+    srcs = glob(
+        ["third_party/rawspeed/src/librawspeed/**/*.cpp"],
+        exclude = [
+            "**/*Test.cpp",
+        ],
+    ),
+    hdrs = glob([
+        "third_party/rawspeed/src/**/*.h",
+        "third_party/rawspeed/src/**/*.inc",
+    ]) + ["third_party/rawspeed/src/rawspeedconfig.h"],
+    copts = COPTS,
+    includes = [
+        "third_party/rawspeed/src",
+        "third_party/rawspeed/src/external",
+        "third_party/rawspeed/src/librawspeed",
+    ],
+    linkopts = ["-fopenmp"],
+    linkstatic = True,
+    deps = [SYSTEM],
+)
+
+cc_library(
+    name = "libraw",
+    srcs = glob(
+        ["third_party/LibRaw/src/**/*.cpp"],
+        exclude = ["**/*_ph.cpp"],
+    ),
+    hdrs = glob(["third_party/LibRaw/**/*.h"]),
+    copts = COPTS,
+    includes = ["third_party/LibRaw"],
+    linkopts = ["-fopenmp"],
+    linkstatic = True,
+    local_defines = [
+        "USE_ZLIB",
+        "USE_JPEG",
+        "USE_JPEG8",
+    ],
+    deps = [SYSTEM],
+)
+
+cc_library(
+    name = "whereami",
+    srcs = ["third_party/whereami/src/whereami.c"],
+    hdrs = ["third_party/whereami/src/whereami.h"],
+    includes = ["third_party/whereami/src"],
+    linkstatic = True,
+)
+
+cc_library(
+    name = "xcf",
+    srcs = [
+        "third_party/libxcf/xcf.c",
+        "third_party/libxcf/xcf_names.c",
+    ],
+    hdrs = [
+        "third_party/libxcf/xcf.h",
+        "third_party/libxcf/xcf_names.h",
+    ],
+    includes = ["third_party/libxcf"],
+    linkstatic = True,
+    local_defines = ["_DEFAULT_SOURCE"],
+    deps = [SYSTEM],
+)
+
+cc_library(
+    name = "lua",
+    srcs = [] if FEATURES["lua"] else glob(
+        ["src/external/lua/src/*.c"],
+        exclude = [
+            "**/lua.c",
+            "**/luac.c",
+            "**/onelua.c",
+        ],
+    ),
+    hdrs = [] if FEATURES["lua"] else glob(["src/external/lua/src/*.h"]),
+    includes = [] if FEATURES["lua"] else ["src/external/lua/src"],
+    linkstatic = True,
+    local_defines = ["LUA_USE_LINUX"],
+    deps = [SYSTEM],
+)
+
+cc_library(
+    name = "luaautoc",
+    srcs = glob(["src/external/LuaAutoC/*.c"]),
+    hdrs = glob(["src/external/LuaAutoC/*.h"]),
+    includes = ["src/external/LuaAutoC"],
+    linkstatic = True,
+    deps = [":lua"],
+)
+
+# included source fragments include demosaicers and generated introspection input
+PROJECT_HEADERS = glob(
+    [
+        "src/**/*.h",
+        "src/**/*.hh",
+        "src/libs/filters/*.c",
+        "src/iop/**/*.c",
+        "src/iop/**/*.cc",
+        "src/develop/*.c",
+        "data/kernels/*.h",
+        "third_party/OpenCL/CL/*.h",
+    ],
+    exclude = ["src/tests/**"],
+) + [
+    "src/common/colormatrices.c",
+    "src/external/cie_colorimetric_tables.c",
+]
+
+cc_library(
+    name = "module_headers",
+    hdrs = PROJECT_HEADERS + ["config.h"],
+    defines = DEFINES,
+    includes = [
+        "data/kernels",
+        "src",
+        "src/external",
+        "src/libs",
+        "third_party/OpenCL",
+    ],
+    deps = [
+        ":lua",
+        ":luaautoc",
+        SYSTEM,
+    ],
+)
+
+[genrule(
+    name = "generate_wayland_" + mode,
+    srcs = ["src/external/wayland-protocols/color-management-v1.xml"],
+    outs = [output],
+    cmd = "wayland-scanner %s $< $@" % mode,
+) for mode, output in [
+    ("client-header", "color-management-v1-client-protocol.h"),
+    ("private-code", "color-management-v1-protocol.c"),
+] if FEATURES["wayland"]]
+
+cc_library(
+    name = "ux",
+    srcs = ["src/" + path for path in UX_SOURCES] + [
+        "preferences_gen.h",
+        "tools/darktable_authors.h",
+    ] + ([
+        "src/gui/presenter_wayland.c",
+        "color-management-v1-client-protocol.h",
+        "color-management-v1-protocol.c",
+    ] if FEATURES["wayland"] else []),
+    copts = COPTS,
+    linkstatic = True,
+    deps = [":module_headers"],
+    alwayslink = True,
+)
+
+cc_library(
+    name = "core",
+    srcs = ["src/" + path for path in CORE_SOURCES] + [
+        "conf_gen.h",
+        "src/imageio/imageio_libraw.c",
+        "src/imageio/imageio_rawspeed.cc",
+        "version_gen.c",
+    ] + glob([
+        "src/lua/*.c",
+        "src/lua/widget/*.c",
+    ]) + [
+        "src/imageio/imageio_" + suffix
+        for feature, suffix in IMPORTERS.items()
+        if FEATURES[feature]
+    ] + (["src/common/pwstorage/backend_libsecret.c"] if FEATURES["secret"] else []) + (["src/common/sqliteicu.c"] if FEATURES["icu"] else []),
+    copts = COPTS,
+    linkstatic = True,
+    deps = [
+        ":libraw",
+        ":module_headers",
+        ":rawspeed",
+        ":whereami",
+    ],
+    alwayslink = True,
+)
+
+HOSTS = {
+    "darktable": ["src/main.c"],
+    "darktable-cli": ["src/cli/main.c"],
+    "darktable-cltest": ["src/cltest/main.c"],
+    "darktable-generate-cache": ["src/generate-cache/main.c"],
+    "darktable-mcp": glob(["src/mcp/*.c"]),
+}
+
+[cc_binary(
+    name = "bin/" + name,
+    srcs = sources,
+    copts = COPTS,
+    linkopts = [
+        "-fopenmp",
+        "-Wl,--export-dynamic",
+    ],
+    linkstatic = True,
+    deps = [
+        ":core",
+        ":module_headers",
+        ":ux",
+        ":whereami",
+    ],
+) for name, sources in HOSTS.items()]
+
+[genrule(
+    name = "introspection_" + name,
+    srcs = PROJECT_HEADERS + glob([
+        "tools/introspection/*.pm",
+        "tools/introspection/*.pl",
+    ]),
+    outs = ["generated/" + source],
+    cmd = "perl $(location tools/introspection/parser.pl) src/ $(location src/%s) $@" % source,
+) for name, source, _, _ in IOPS]
+
+IOP_MODULES = [
+    module(
+        "lib/darktable/plugins",
+        name,
+        ["generated/" + source] + ["src/" + path for path in support],
+        "iop/iop_api.h",
+        copts = ["-ffp-contract=off"],
+    )
+    for name, source, support, _ in IOPS
+]
+
+PANEL_PLUGINS = [
+    module(
+        "lib/darktable/plugins/lighttable",
+        name,
+        ["src/libs/" + src for src in sources],
+        "libs/lib_api.h",
+    )
+    for name, sources in PANEL_MODULES
+    if name not in [
+        "camera",
+        "live_view",
+        "location",
+        "map_locations",
+        "map_settings",
+        "midi",
+        "gamepad",
+        "neural_restore",
+        "print_settings",
+    ]
+]
+
+VIEW_MODULES = [
+    module(
+        "lib/darktable/views",
+        name,
+        ["src/views/" + name + ".c"],
+        "views/view_api.h",
+    )
+    for name in [
+        "darkroom",
+        "lighttable",
+        "slideshow",
+    ]
+]
+
+FORMAT_MODULES = [
+    module(
+        "lib/darktable/plugins/imageio/format",
+        name,
+        ["src/imageio/format/" + source],
+        "imageio/format/imageio_format_api.h",
+        deps = [":xcf"] if name == "xcf" else [],
+    )
+    for name, source in [(
+        name,
+        name + ".c",
+    ) for name in [
+        "copy",
+        "jpeg",
+        "pdf",
+        "png",
+        "ppm",
+        "pfm",
+        "tiff",
+        "xcf",
+    ]] + [(name, source) for feature, _, name, source, _ in CODECS if FEATURES[feature]]
+]
+
+STORAGE_MODULES = [
+    module(
+        "lib/darktable/plugins/imageio/storage",
+        name,
+        ["src/imageio/storage/" + name + ".c"],
+        "imageio/storage/imageio_storage_api.h",
+    )
+    for name in [
+        "clipboard",
+        "disk",
+        "email",
+        "gallery",
+        "latex",
+        "piwigo",
+    ]
+]
+
+[genrule(
+    name = "locale_" + po[3:-3],
+    srcs = [po],
+    outs = ["share/locale/" + po[3:-3] + "/LC_MESSAGES/darktable.mo"],
+    cmd = "msgfmt -o $@ $<",
+) for po in glob(["po/*.po"])]
+
+distribution(
+    name = "distribution",
+    files = {
+        label: ""
+        for label in IOP_MODULES + PANEL_PLUGINS + VIEW_MODULES + FORMAT_MODULES + STORAGE_MODULES +
+                     [":bin/" + name for name in HOSTS] +
+                     [":locale_" + po[3:-3] for po in glob(["po/*.po"])]
+    },
+    resources = glob([
+        "data/kernels/*.cl",
+        "data/kernels/*.h",
+        "data/kernels/*.conf",
+        "data/latex/**",
+        "data/lua/**",
+        "data/pixmaps/*.jpg",
+        "data/pixmaps/*.png",
+        "data/pixmaps/*.svg",
+        "data/pixmaps/plugins/darkroom/*.svg",
+        "data/pswp/**",
+        "data/style/**",
+        "data/styles/*.dtstyle",
+        "data/themes/*.css",
+        "data/watermarks/*.svg",
+        "data/shortcutsrc*",
+        "third_party/lua-scripts/**/*.lua",
+        "third_party/rawspeed/data/cameras.xml",
+        "third_party/rawspeed/data/showcameras.xsl",
+    ]) + [
+        "data/gdb_commands",
+        "data/luarc",
+        "data/masks_group_presets.json",
+        "data/mcp_tools.json",
+        "data/noiseprofiles.json",
+        "data/wb_presets.json",
+        ":darktablerc",
+    ],
+)
+
+[launcher(
+    name = name,
+    distribution = ":distribution",
+) for name in HOSTS]

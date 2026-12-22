@@ -119,11 +119,11 @@ hide.
 
 Unit tests use cmocka and need `-DBUILD_TESTING=ON` plus `libcmocka-dev`.
 
-Integration tests live in `src/tests/integration/` and check pixel output
+Integration tests live in `third_party/integration/` and check pixel output
 against a reference within dE < 2, with OpenCL both off and on:
 
 ```bash
-cd src/tests/integration && ./run 0001-exposure
+cd third_party/integration && ./run 0001-exposure
 ```
 
 They need ImageMagick's `compare` and python3 with `opencv`, `numpy` and
